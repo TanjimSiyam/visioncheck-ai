@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b14">
+<title>VisionCheck AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070a12;color:#f7f8fc;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{width:min(720px,calc(100% - 24px));margin:auto}.top{padding:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:18px}.logo b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#7c5cff,#22d3ee);margin-right:8px}
+.hero{text-align:center;padding:42px 0 25px}.badge{display:inline-block;padding:7px 11px;border:1px solid #29334b;border-radius:99px;color:#aeb9cb;font-size:11px}
+h1{font-size:clamp(38px,11vw,62px);line-height:1;letter-spacing:-2.5px;margin:17px 0}.grad{background:linear-gradient(90deg,#fff,#a997ff,#62e7ff);background-clip:text;color:transparent}
+.sub{color:#8e9aaf;line-height:1.6;font-size:14px}.card{background:#0e1421;border:1px solid #20293a;border-radius:22px;padding:14px;box-shadow:0 20px 60px #0006}
+.drop{min-height:330px;border:1.5px dashed #34405a;border-radius:17px;display:grid;place-items:center;text-align:center;padding:25px}.icon{font-size:34px;margin-bottom:12px}.drop h2{font-size:20px;margin:8px 0}.drop p{color:#8591a6;font-size:13px;line-height:1.5}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(135deg,#7c5cff,#6078ff);color:#fff;font-weight:750}.secondary{background:#151c2b;border:1px solid #2a354b}
+input{display:none}.preview{display:none}.imgbox{border-radius:15px;overflow:hidden;background:#070a11}.imgbox img{width:100%;max-height:430px;object-fit:contain;display:block}.meta{display:flex;justify-content:space-between;padding:10px;font-size:11px;color:#8490a4}
+.actions{display:flex;gap:9px;margin-top:12px}.actions button{flex:1}.progress{height:8px;background:#1d2535;border-radius:99px;overflow:hidden;margin:18px 0 8px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#22d3ee);transition:.3s}.status{display:flex;justify-content:space-between;color:#8995a9;font-size:11px}
+.result{display:none;margin-top:14px}.verdict{text-align:center;padding:18px;border:1px solid #263148;border-radius:16px}.score{font-size:52px;font-weight:850;letter-spacing:-3px}.label{font-size:11px;color:#8c98aa;text-transform:uppercase;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.item{padding:13px;border:1px solid #202a3c;border-radius:13px;background:#0b111c}.item span{display:block;color:#7e8a9e;font-size:10px;margin-bottom:5px}.item b{font-size:14px}
+.note{margin-top:10px;padding:12px;border-radius:12px;background:#101827;color:#7f8b9e;font-size:11px;line-height:1.55}
+footer{text-align:center;color:#657186;font-size:10px;padding:28px 0 40px}
+@media(max-width:420px){.drop{min-height:290px}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo"><b>V</b>VisionCheck AI</div><span style="font-size:11px;color:#718097">MOBILE</span></header>
+<section class="hero"><div class="badge">AI IMAGE AUTHENTICITY ANALYZER</div><h1>Is it <span class="grad">AI?</span></h1><p class="sub">ছবি আপলোড করুন এবং AI-generated হওয়ার সম্ভাবনা, deepfake risk ও অন্যান্য authenticity signals দেখুন।</p></section>
+<section class="card">
+<div class="drop" id="drop"><div><div class="icon">✦</div><h2>ছবি নির্বাচন করুন</h2><p>Gallery থেকে ছবি নিন অথবা Camera দিয়ে নতুন ছবি তুলুন।<br>JPG, PNG, WEBP · সর্বোচ্চ 10MB</p><button class="btn" id="pick">Choose Image</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/*"></div></div>
+<div class="preview" id="preview"><div class="imgbox"><img id="img"><div class="meta"><span id="name"></span><span id="size"></span></div></div><div class="actions"><button class="btn" id="analyze">Analyze Image</button><button class="btn secondary" id="change">Change</button></div><div class="progress"><i id="bar"></i></div><div class="status"><span id="st">Ready</span><b id="pct">0%</b></div></div>
+<div class="result" id="result"><div class="verdict"><div class="score" id="score">—</div><div class="label">AI probability</div><h3 id="verdict">—</h3></div>
+<div class="grid"><div class="item"><span>Deepfake risk</span><b id="deep">—</b></div><div class="item"><span>Recapture risk</span><b id="recap">—</b></div><div class="item"><span>Top generator</span><b id="gen">—</b></div><div class="item"><span>Faces detected</span><b id="faces">—</b></div><div class="item"><span>Image type</span><b id="type">—</b></div><div class="item"><span>Embedded text</span><b id="text">—</b></div></div>
+<div class="note" id="note">Result is probabilistic, not absolute proof. AI detectors can make mistakes.</div>
+<div class="actions"><button class="btn secondary" id="again">Analyze Another</button><button class="btn" id="report">Save Report</button></div>
+</div>
+</section><footer>VisionCheck AI · Privacy-first temporary processing</footer></div>
+<script>
+const $=id=>document.getElementById(id);let f=null,last=null;
+$('pick').onclick=()=>$('file').click();$('change').onclick=()=>$('file').click();$('file').onchange=e=>load(e.target.files[0]);
+function load(x){if(!x||!x.type.startsWith('image/'))return;if(x.size>10*1024*1024){alert('ছবির size 10MB-এর বেশি হতে পারবে না।');return}f=x;$('img').src=URL.createObjectURL(x);$('name').textContent=x.name;$('size').textContent=(x.size/1048576).toFixed(2)+' MB';$('drop').style.display='none';$('preview').style.display='block';$('result').style.display='none';}
+$('analyze').onclick=async()=>{
+if(!f)return;$('analyze').disabled=true;$('st').textContent='Uploading & analyzing…';$('bar').style.width='20%';$('pct').textContent='20%';
+try{let fd=new FormData();fd.append('image',f);$('bar').style.width='48%';$('pct').textContent='48%';
+let r=await fetch('/api/detect',{method:'POST',body:fd});let d=await r.json();if(!r.ok)throw Error(d.error||'Analysis failed');
+last=d;$('bar').style.width='100%';$('pct').textContent='100%';$('st').textContent='Complete';show(d);
+}catch(e){$('st').textContent=e.message;$('bar').style.width='0%';$('pct').textContent='0%'}finally{$('analyze').disabled=false}
+};
+function show(d){let ai=Math.round((d.ai_generated||0)*100),df=Math.round((d.deepfake||0)*100),rc=Math.round((d.recapture||0)*100);$('score').textContent=ai+'%';$('deep').textContent=df+'%';$('recap').textContent=rc+'%';$('gen').textContent=d.generator||'Not identified';$('faces').textContent=d.face_count??0;$('type').textContent=d.image_type||'Not classified';$('text').textContent=d.text_detected?'Detected':'Not detected';$('verdict').textContent=ai>=75?'Likely AI-generated':ai>=45?'Uncertain':'Likely Real';$('note').textContent=`AI ${ai}% · Deepfake ${df}% · Recapture ${rc}%. ${d.generator?'Generator signal: '+d.generator+'. ':''}এটি probability-based assessment, absolute proof নয়.`;$('result').style.display='block';$('result').scrollIntoView({behavior:'smooth'});}
+$('again').onclick=()=>location.reload();
+$('report').onclick=()=>{if(!last)return;let r={file:f?.name,createdAt:new Date().toISOString(),...last};let b=new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='visioncheck-report.json';a.click()};
+</script></body></html>

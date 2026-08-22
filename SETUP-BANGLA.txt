@@ -1,0 +1,9 @@
+ফোন থেকে ব্যবহারযোগ্য deploy-ready version।
+
+Cloudflare Pages/Workers-এ deploy করার সময়:
+1) worker folder upload/deploy করুন।
+2) Secrets হিসেবে SIGHTENGINE_API_USER এবং SIGHTENGINE_API_SECRET সেট করুন।
+3) public folder static assets হিসেবে ব্যবহার হবে।
+4) Deploy URL ফোনের Chrome-এ খুললেই website চলবে।
+
+API secret কখনো index.html-এ লিখবেন না।
